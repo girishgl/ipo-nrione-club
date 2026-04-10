@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f7f7f5;
+  --bg-strong: #ecece7;
+  --surface: #ffffff;
+  --surface-strong: #fffdf8;
+  --line: rgba(19, 37, 62, 0.12);
+  --line-strong: rgba(19, 37, 62, 0.22);
+  --text: #13253e;
+  --muted: #5d6b7d;
+  --accent: #0f766e;
+  --accent-2: #d97706;
+  --positive: #15803d;
+  --warning: #b45309;
+  --negative: #b91c1c;
+  --shadow: 0 10px 30px rgba(19, 37, 62, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background: linear-gradient(180deg, #fafaf8 0%, var(--bg) 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  color: white;
+  background: rgba(15, 118, 110, 0.75);
+}
+
+.card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-sheen::after {
+  display: none;
+}
