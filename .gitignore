@@ -8,6 +8,11 @@
 # local tool output
 /.playwright-cli
 /output
+!/output/
+/output/*
+!/output/chittorgarh_ipos.json
+!/output/ipowatch_upcoming_ipos.json
+!/output/upcoming_ipos.json
 
 # logs
 npm-debug.log*

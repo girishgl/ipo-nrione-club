@@ -1,0 +1,91 @@
+{
+  "source": {
+    "site": "https://www.ipopremium.in/",
+    "api": "https://www.ipopremium.in/ipo",
+    "filters": {
+      "status": "upcoming",
+      "board": "all",
+      "length": 50
+    }
+  },
+  "records_total": 1,
+  "records_filtered": 1,
+  "count": 1,
+  "upcoming_ipos": [
+    {
+      "ipo_id": 1178,
+      "company_name": "Om Power Transmission Ltd.",
+      "board": "MAINBOARD",
+      "open_date": "Apr 9, 2026",
+      "close_date": "Apr 13, 2026",
+      "price_band": "166-175",
+      "lot_size": 85,
+      "issue_size_cr": "150.06",
+      "gmp": "0",
+      "allotment_date": "Apr 15, 2026",
+      "listing_date": "Apr 17, 2026",
+      "current_status": "upcoming",
+      "script_code": "BAKI_OMM_VB",
+      "detail_url": "https://www.ipopremium.in/view/ipo/1178/om-power-transmission-ltd",
+      "icon_url": "https://assets.ipopremium.in/images/ipo/1178.png?random=1775378033",
+      "lead_managers": [
+        "Beeline Capital Advisors Pvt Ltd"
+      ]
+    }
+  ],
+  "raw_response": {
+    "draw": 1,
+    "recordsTotal": 1,
+    "recordsFiltered": 1,
+    "data": [
+      {
+        "id": 1178,
+        "name": "<a class=\"text-bold text-reset\" target=\"_blank\" href=\"https://www.ipopremium.in/view/ipo/1178/om-power-transmission-ltd\">Om Power Transmission Ltd. (MAINBOARD)</a>",
+        "open": "Apr 9, 2026",
+        "close": "Apr 13, 2026",
+        "start_time": "10:00:00",
+        "end_time": "17:00:00",
+        "script_code": "BAKI_OMM_VB",
+        "icon_url": "https://assets.ipopremium.in/images/ipo/1178.png?random=1775378033",
+        "min_price": 166,
+        "max_price": 175,
+        "lot_size": 85,
+        "premium": "0  ",
+        "allotment_date": "Apr 15, 2026",
+        "listing_date": "Apr 17, 2026",
+        "allotment_link": null,
+        "is_buyer": false,
+        "is_seller": false,
+        "is_pre_apply": false,
+        "issue_size": "150.06",
+        "current_status": "upcoming",
+        "listing_price": null,
+        "slug": "om-power-transmission-ltd",
+        "lead_managers": [
+          {
+            "id": 28,
+            "name": "Beeline Capital Advisors Pvt Ltd",
+            "about_section": "Beeline Capital Advisors Pvt Ltd (formerly Beeline Broking Ltd) is a SEBI registered Category-1 merchant banker. Beeline Capital Advisors is based out of Ahmedabad. SEBI Registration Number : INM000012917 Services Offered:",
+            "logo": "https://www.chittorgarh.net/images/ipo/beeline-capital-advisors-logo.png",
+            "address": "Beeline Capital Advisors Pvt Ltd B/1311-1314, Shilp Corporate Near Rajpath Club, Rajpath Rangoli Road, Sarkhej - Gandhinagar Hwy,",
+            "email": "mb@beelinemb.com",
+            "phone": "07948407357",
+            "website": "https://beelinemb.com/",
+            "created_at": null,
+            "updated_at": "2025-08-11 22:09:48",
+            "pivot": {
+              "ipo_id": 1178,
+              "lead_manager_id": 28,
+              "created_at": "2026-04-05T08:33:54.000000Z",
+              "updated_at": "2026-04-05T08:33:54.000000Z"
+            }
+          }
+        ],
+        "action": "",
+        "lm": "<ul><li><a class='text-bold text-reset' target='_blank' href='https://www.ipopremium.in/view/lead-manager/28/beeline-capital-advisors-pvt-ltd'>Beeline Capital Advisors Pvt</a></li></ul>",
+        "price": "166-175",
+        "color": "table-warning bg-warning"
+      }
+    ]
+  }
+}
