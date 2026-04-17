@@ -1,22 +1,76 @@
+"use client";
+
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 
+import { EmptyState, ErrorState, LoadingState } from "@/components/page-state";
 import { Badge, SectionTitle, Surface } from "@/components/ui";
-import { getIpoBySlug, getIpos } from "@/lib/data";
-import { formatDate, formatCrore, formatPriceBand } from "@/lib/utils";
+import { getIpoBySlug, type IpoSnapshot } from "@/lib/data";
+import { formatCrore, formatDate, formatPriceBand } from "@/lib/utils";
 
-export async function generateStaticParams() {
-  const ipos = await getIpos();
-  return ipos.map((ipo) => ({ slug: ipo.slug }));
-}
+export function IpoDetailPage() {
+  const searchParams = useSearchParams();
+  const slug = searchParams.get("slug")?.trim() ?? "";
+  const [ipo, setIpo] = useState<IpoSnapshot | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
 
-export default async function IpoDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const ipo = await getIpoBySlug(slug);
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      if (!slug) {
+        setIpo(null);
+        setError(null);
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        setIsLoading(true);
+        setIpo(null);
+        setError(null);
+        const nextIpo = await getIpoBySlug(slug);
+        if (!cancelled) {
+          setIpo(nextIpo);
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(loadError instanceof Error ? loadError.message : "Unknown error while loading IPO details.");
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadToken, slug]);
+
+  if (!slug) {
+    return <EmptyState title="Select an IPO" body="Open any IPO from the board, GMP, reviews, or allotment pages to load its live detail view." />;
+  }
+
+  if (isLoading) {
+    return <LoadingState title="Loading IPO details" body={`Fetching the latest data for ${slug}.`} />;
+  }
 
   if (!ipo) {
-    notFound();
+    return (
+      <ErrorState
+        title={error ? "Could not load IPO details" : "IPO not found"}
+        message={error ?? `No live IPO record was found for "${slug}".`}
+        onRetry={() => setReloadToken((value) => value + 1)}
+      />
+    );
   }
 
   return (

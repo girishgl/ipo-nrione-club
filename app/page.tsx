@@ -1,14 +1,60 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { IpoCard } from "@/components/ipo-card";
 import { IpoTable } from "@/components/ipo-table";
+import { ErrorState, LoadingState } from "@/components/page-state";
 import { SectionTitle, Surface } from "@/components/ui";
-import { getFeaturedIpos, getIpos, getMarketStats } from "@/lib/data";
+import { getFeaturedIpos, getIpos, getMarketStats, type IpoSnapshot, type MarketStats } from "@/lib/data";
 import { formatCompactDate } from "@/lib/utils";
 
-export default async function HomePage() {
-  const [featured, allIpos, stats] = await Promise.all([getFeaturedIpos(), getIpos(), getMarketStats()]);
+type HomePagePayload = {
+  featured: IpoSnapshot[];
+  allIpos: IpoSnapshot[];
+  stats: MarketStats;
+};
+
+export default function HomePage() {
+  const [data, setData] = useState<HomePagePayload | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      try {
+        setError(null);
+        const [featured, allIpos, stats] = await Promise.all([getFeaturedIpos(), getIpos(), getMarketStats()]);
+        if (!cancelled) {
+          setData({ featured, allIpos, stats });
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(loadError instanceof Error ? loadError.message : "Unknown error while loading the IPO feed.");
+        }
+      }
+    }
+
+    void load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadToken]);
+
+  if (!data && !error) {
+    return <LoadingState title="Loading dashboard" body="Fetching the latest IPO board, featured issues, and market stats." />;
+  }
+
+  if (!data) {
+    return <ErrorState title="Could not load dashboard" message={error ?? "Unknown error."} onRetry={() => setReloadToken((value) => value + 1)} />;
+  }
+
+  const { featured, allIpos, stats } = data;
   const liveBoard = allIpos.filter((ipo) => ipo.status === "open" || ipo.status === "upcoming").slice(0, 8);
 
   return (

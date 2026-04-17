@@ -1,10 +1,52 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 import { IpoTable } from "@/components/ipo-table";
+import { ErrorState, LoadingState } from "@/components/page-state";
 import { RouteHero } from "@/components/route-hero";
 import { Badge, Surface } from "@/components/ui";
-import { getIpos, getMarketStats } from "@/lib/data";
+import { getIpos, getMarketStats, type IpoSnapshot, type MarketStats } from "@/lib/data";
 
-export default async function IpoBoardPage() {
-  const [ipos, stats] = await Promise.all([getIpos(), getMarketStats()]);
+export default function IpoBoardPage() {
+  const [ipos, setIpos] = useState<IpoSnapshot[] | null>(null);
+  const [stats, setStats] = useState<MarketStats | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      try {
+        setError(null);
+        const [nextIpos, nextStats] = await Promise.all([getIpos(), getMarketStats()]);
+        if (!cancelled) {
+          setIpos(nextIpos);
+          setStats(nextStats);
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(loadError instanceof Error ? loadError.message : "Unknown error while loading the IPO board.");
+        }
+      }
+    }
+
+    void load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadToken]);
+
+  if (!ipos || !stats) {
+    if (error) {
+      return <ErrorState title="Could not load IPO board" message={error} onRetry={() => setReloadToken((value) => value + 1)} />;
+    }
+
+    return <LoadingState title="Loading IPO board" body="Fetching upcoming and open IPOs from the live API." />;
+  }
+
   const segments = new Set(ipos.map((ipo) => ipo.segment));
 
   return (

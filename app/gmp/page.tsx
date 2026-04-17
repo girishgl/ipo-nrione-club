@@ -1,12 +1,51 @@
-import Link from "next/link";
+"use client";
 
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { ErrorState, LoadingState } from "@/components/page-state";
 import { RouteHero } from "@/components/route-hero";
 import { Badge, Surface } from "@/components/ui";
-import { getGmpBoard } from "@/lib/data";
-import { formatCompactDate } from "@/lib/utils";
+import { getGmpBoard, type IpoSnapshot } from "@/lib/data";
+import { formatCompactDate, getIpoDetailHref } from "@/lib/utils";
 
-export default async function GmpPage() {
-  const ipos = await getGmpBoard();
+export default function GmpPage() {
+  const [ipos, setIpos] = useState<IpoSnapshot[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      try {
+        setError(null);
+        const nextIpos = await getGmpBoard();
+        if (!cancelled) {
+          setIpos(nextIpos);
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(loadError instanceof Error ? loadError.message : "Unknown error while loading GMP data.");
+        }
+      }
+    }
+
+    void load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadToken]);
+
+  if (!ipos) {
+    if (error) {
+      return <ErrorState title="Could not load GMP board" message={error} onRetry={() => setReloadToken((value) => value + 1)} />;
+    }
+
+    return <LoadingState title="Loading GMP board" body="Fetching live grey market premium data." />;
+  }
+
   const liveCount = ipos.filter((ipo) => ipo.status === "open").length;
   const strongest = ipos[0];
 
@@ -57,7 +96,7 @@ export default async function GmpPage() {
 
             <div className="mt-4 flex flex-col gap-3 border-t border-[color:var(--line)] pt-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-3xl text-sm text-[color:var(--muted)]">Use GMP with price band, issue size, and close date. GMP alone is not enough.</p>
-              <Link href={`/ipo/${ipo.slug}`} className="text-sm font-semibold">
+              <Link href={getIpoDetailHref(ipo.slug)} className="text-sm font-semibold">
                 View details
               </Link>
             </div>

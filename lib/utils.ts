@@ -5,13 +5,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 export function formatDate(value: string | null | undefined) {
   if (!value) {
     return "TBA";
@@ -70,4 +63,8 @@ export function formatPriceBand(min: number | null | undefined, max: number | nu
   }
 
   return hasNumericValue(raw) ? raw : "TBA";
+}
+
+export function getIpoDetailHref(slug: string) {
+  return `/ipo?slug=${encodeURIComponent(slug)}`;
 }

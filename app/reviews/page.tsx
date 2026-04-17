@@ -1,9 +1,13 @@
-import Link from "next/link";
+"use client";
 
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { ErrorState, LoadingState } from "@/components/page-state";
 import { RouteHero } from "@/components/route-hero";
 import { Badge, Surface } from "@/components/ui";
-import { getReviewBoard } from "@/lib/data";
-import { formatCompactDate, formatPriceBand } from "@/lib/utils";
+import { getReviewBoard, type IpoSnapshot } from "@/lib/data";
+import { formatCompactDate, formatPriceBand, getIpoDetailHref } from "@/lib/utils";
 
 function numericGmp(value: string | null) {
   if (!value) {
@@ -34,7 +38,7 @@ function investorCall(signal: "Apply" | "Track" | "Neutral") {
   return "Skip";
 }
 
-function reasonForInvestor(ipo: Awaited<ReturnType<typeof getReviewBoard>>[number]) {
+function reasonForInvestor(ipo: IpoSnapshot) {
   if (ipo.reviewSignal === "Apply") {
     return "Open now with strong GMP support.";
   }
@@ -50,8 +54,43 @@ function reasonForInvestor(ipo: Awaited<ReturnType<typeof getReviewBoard>>[numbe
   return "Keep it on watchlist until stronger signals show up.";
 }
 
-export default async function ReviewsPage() {
-  const ipos = await getReviewBoard();
+export default function ReviewsPage() {
+  const [ipos, setIpos] = useState<IpoSnapshot[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      try {
+        setError(null);
+        const nextIpos = await getReviewBoard();
+        if (!cancelled) {
+          setIpos(nextIpos);
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(loadError instanceof Error ? loadError.message : "Unknown error while loading review data.");
+        }
+      }
+    }
+
+    void load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadToken]);
+
+  if (!ipos) {
+    if (error) {
+      return <ErrorState title="Could not load IPO calls" message={error} onRetry={() => setReloadToken((value) => value + 1)} />;
+    }
+
+    return <LoadingState title="Loading IPO calls" body="Fetching live review signals, GMP, and pricing data." />;
+  }
+
   const applyCount = ipos.filter((ipo) => ipo.reviewSignal === "Apply").length;
   const trackCount = ipos.filter((ipo) => ipo.reviewSignal === "Track").length;
   const skipCount = ipos.filter((ipo) => ipo.reviewSignal === "Neutral").length;
@@ -106,7 +145,7 @@ export default async function ReviewsPage() {
             </div>
 
             <div className="mt-5 border-t border-[color:var(--line)] pt-4">
-              <Link href={`/ipo/${ipo.slug}`} className="text-sm font-semibold">
+              <Link href={getIpoDetailHref(ipo.slug)} className="text-sm font-semibold">
                 View full IPO details
               </Link>
             </div>

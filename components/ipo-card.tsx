@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 import { Badge, Surface } from "@/components/ui";
 import type { IpoSnapshot } from "@/lib/data";
-import { formatCompactDate, formatCrore, formatPriceBand } from "@/lib/utils";
+import { formatCompactDate, formatCrore, formatPriceBand, getIpoDetailHref } from "@/lib/utils";
 
 function toneForStatus(status: IpoSnapshot["status"]) {
   if (status === "open") {
@@ -50,7 +50,7 @@ export function IpoCard({ ipo }: { ipo: IpoSnapshot }) {
 
       <div className="mt-auto flex items-center justify-between border-t border-[color:var(--line)] pt-4">
         <div className="text-xs uppercase tracking-[0.18em] text-[color:var(--muted)]">{ipo.status}</div>
-        <Link href={`/ipo/${ipo.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--text)]">
+        <Link href={getIpoDetailHref(ipo.slug)} className="inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--text)]">
           Details
           <ArrowRight className="h-4 w-4" />
         </Link>

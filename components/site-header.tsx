@@ -18,7 +18,7 @@ function isActivePath(pathname: string, href: string) {
     return pathname === href;
   }
 
-  return pathname === href || pathname.startsWith(`${href}/`) || (href === "/ipos" && pathname.startsWith("/ipo/"));
+  return pathname === href || pathname.startsWith(`${href}/`) || (href === "/ipos" && (pathname === "/ipo" || pathname.startsWith("/ipo/")));
 }
 
 export function SiteHeader() {

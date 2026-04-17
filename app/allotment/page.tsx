@@ -1,12 +1,51 @@
-import Link from "next/link";
+"use client";
 
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { ErrorState, LoadingState } from "@/components/page-state";
 import { RouteHero } from "@/components/route-hero";
 import { Badge, Surface } from "@/components/ui";
-import { getAllotmentBoard } from "@/lib/data";
-import { formatDate } from "@/lib/utils";
+import { getAllotmentBoard, type IpoSnapshot } from "@/lib/data";
+import { formatDate, getIpoDetailHref } from "@/lib/utils";
 
-export default async function AllotmentPage() {
-  const ipos = await getAllotmentBoard();
+export default function AllotmentPage() {
+  const [ipos, setIpos] = useState<IpoSnapshot[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      try {
+        setError(null);
+        const nextIpos = await getAllotmentBoard();
+        if (!cancelled) {
+          setIpos(nextIpos);
+        }
+      } catch (loadError) {
+        if (!cancelled) {
+          setError(loadError instanceof Error ? loadError.message : "Unknown error while loading allotment data.");
+        }
+      }
+    }
+
+    void load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadToken]);
+
+  if (!ipos) {
+    if (error) {
+      return <ErrorState title="Could not load allotment board" message={error} onRetry={() => setReloadToken((value) => value + 1)} />;
+    }
+
+    return <LoadingState title="Loading allotment board" body="Fetching live allotment and listing dates." />;
+  }
+
   const withAllotmentDate = ipos.filter((ipo) => ipo.allotmentDate).length;
   const withListingDate = ipos.filter((ipo) => ipo.listingDate).length;
   const applySignal = ipos.filter((ipo) => ipo.reviewSignal === "Apply").length;
@@ -53,7 +92,7 @@ export default async function AllotmentPage() {
                   {source.site}
                 </span>
               ))}
-              <Link href={`/ipo/${ipo.slug}`} className="ml-auto text-sm font-semibold">
+              <Link href={getIpoDetailHref(ipo.slug)} className="ml-auto text-sm font-semibold">
                 View details
               </Link>
             </div>

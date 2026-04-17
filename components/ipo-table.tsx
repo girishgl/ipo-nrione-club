@@ -3,7 +3,7 @@ import { ArrowRight, CalendarDays, CandlestickChart, CircleDollarSign, Layers2 }
 
 import { Badge } from "@/components/ui";
 import type { IpoSnapshot } from "@/lib/data";
-import { formatCompactDate, formatCrore, formatPriceBand } from "@/lib/utils";
+import { formatCompactDate, formatCrore, formatPriceBand, getIpoDetailHref } from "@/lib/utils";
 
 function tone(status: IpoSnapshot["status"]) {
   if (status === "open") {
@@ -67,7 +67,7 @@ export function IpoTable({ ipos }: { ipos: IpoSnapshot[] }) {
 
             <div className="mt-5 flex items-center justify-between border-t border-[color:var(--line)] pt-4">
               <div className="text-xs uppercase tracking-[0.18em] text-[color:var(--muted)]">{ipo.sources.length} sources</div>
-              <Link href={`/ipo/${ipo.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--text)]">
+              <Link href={getIpoDetailHref(ipo.slug)} className="inline-flex items-center gap-2 text-sm font-semibold text-[color:var(--text)]">
                 View detail
                 <ArrowRight className="h-4 w-4" />
               </Link>
@@ -94,7 +94,7 @@ export function IpoTable({ ipos }: { ipos: IpoSnapshot[] }) {
               {ipos.map((ipo) => (
                 <tr key={ipo.slug} className="text-sm">
                   <td className="border-b border-[color:var(--line)] px-5 py-4 align-top">
-                    <Link href={`/ipo/${ipo.slug}`} className="block">
+                    <Link href={getIpoDetailHref(ipo.slug)} className="block">
                       <div className="font-semibold text-[color:var(--text)]">{ipo.name}</div>
                       <div className="mt-1 text-[color:var(--muted)]">{ipo.segment}</div>
                     </Link>
