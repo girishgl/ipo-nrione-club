@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 
 import { Badge, SectionTitle, Surface } from "@/components/ui";
 import { getIpoBySlug, getIpos } from "@/lib/data";
@@ -35,7 +35,7 @@ export default async function IpoDetailPage({ params }: { params: Promise<{ slug
           <h1 className="mt-5 font-[family:var(--font-display)] text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">
             {ipo.name}
           </h1>
-          <p className="mt-4 max-w-2xl text-lg leading-8 text-[color:var(--muted)]">Key details, dates, GMP, and links for this IPO.</p>
+          <p className="mt-4 max-w-2xl text-lg leading-8 text-[color:var(--muted)]">Key details, dates, GMP, and source-backed fields for this IPO.</p>
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Badge tone={ipo.reviewSignal === "Apply" ? "positive" : ipo.reviewSignal === "Track" ? "accent" : "warning"}>
@@ -124,21 +124,16 @@ export default async function IpoDetailPage({ params }: { params: Promise<{ slug
         </Surface>
 
         <Surface className="p-7">
-          <h2 className="text-2xl font-semibold tracking-[-0.04em]">Links</h2>
+          <h2 className="text-2xl font-semibold tracking-[-0.04em]">Sources In Our Database</h2>
           <div className="mt-6 grid gap-3">
             {ipo.sources.map((source) => (
               <div key={`${source.site}:${source.url ?? ""}`} className="rounded-2xl border border-[color:var(--line)] bg-white/75 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-sm font-semibold">{source.site}</div>
-                    <div className="mt-1 text-sm text-[color:var(--muted)]">{source.url ?? "No detail URL captured"}</div>
+                    <div className="mt-1 text-sm text-[color:var(--muted)]">Captured internally for merged IPO coverage.</div>
                   </div>
-                  {source.url ? (
-                    <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold">
-                      Open
-                      <ArrowUpRight className="h-4 w-4" />
-                    </a>
-                  ) : null}
+                  <Badge tone="neutral">Saved</Badge>
                 </div>
               </div>
             ))}

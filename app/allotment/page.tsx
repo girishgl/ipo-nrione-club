@@ -46,15 +46,12 @@ export default async function AllotmentPage() {
 
             <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[color:var(--line)] pt-4">
               {ipo.sources.map((source) => (
-                <a
+                <span
                   key={`${source.site}:${source.url ?? ""}`}
-                  href={source.url ?? "#"}
-                  target={source.url ? "_blank" : undefined}
-                  rel={source.url ? "noreferrer" : undefined}
                   className="rounded-full border border-[color:var(--line)] bg-white/80 px-4 py-2 text-sm font-medium"
                 >
                   {source.site}
-                </a>
+                </span>
               ))}
               <Link href={`/ipo/${ipo.slug}`} className="ml-auto text-sm font-semibold">
                 View details
